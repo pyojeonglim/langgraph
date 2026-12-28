@@ -4733,6 +4733,22 @@ def test_add_sequence():
     ]
 
     # test named steps
+    # test unnamed Runnable steps: their names are inferred like add_node
+    runnable1 = RunnableLambda(
+        lambda state: {"foo": ["step1"], "bar": "baz"}, name="increment"
+    )
+    runnable2 = RunnableLambda(lambda state: {"foo": ["step2"]}, name="double")
+    builder_runnable_steps = StateGraph(State)
+    builder_runnable_steps.add_sequence([runnable1, runnable2])
+    builder_runnable_steps.add_edge(START, "increment")
+    graph_runnable_steps = builder_runnable_steps.compile()
+    result = graph_runnable_steps.invoke({"foo": []})
+    assert result == {"foo": ["step1", "step2"], "bar": "baz"}
+    assert list(graph_runnable_steps.stream({"foo": []})) == [
+        {"increment": {"foo": ["step1"], "bar": "baz"}},
+        {"double": {"foo": ["step2"]}},
+    ]
+
     builder_named_steps = StateGraph(State)
     builder_named_steps.add_sequence([("meow1", step1), ("meow2", step2)])
     builder_named_steps.add_edge(START, "meow1")

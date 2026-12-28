@@ -6,7 +6,7 @@ from typing import Annotated, Any, NotRequired, Required, Union
 from typing import Annotated as Annotated2
 
 import pytest
-from langchain_core.runnables import RunnableConfig
+from langchain_core.runnables import RunnableConfig, RunnableLambda
 from pydantic import BaseModel
 from typing_extensions import TypedDict
 
@@ -270,6 +270,9 @@ def test__get_node_name() -> None:
 
     # class method
     assert _get_node_name(MyClass().class_method) == "class_method"
+
+    # Runnable: same name that add_node infers
+    assert _get_node_name(RunnableLambda(lambda x: x, name="increment")) == "increment"
 
 
 def test_input_schema_conditional_edge():
